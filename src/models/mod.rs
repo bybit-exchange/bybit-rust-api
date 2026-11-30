@@ -7,6 +7,7 @@ pub mod crypto_loan;
 pub mod earn;
 pub mod fiat;
 pub mod fmart_bot;
+pub mod ins;
 pub mod ins_loan;
 pub mod market;
 pub mod position;
