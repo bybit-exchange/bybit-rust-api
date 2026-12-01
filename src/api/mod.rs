@@ -12,6 +12,7 @@ pub mod fgrid_bot;
 pub mod fiat;
 pub mod fmart_bot;
 pub mod grid;
+pub mod ins;
 pub mod ins_loan;
 pub mod market;
 pub mod position;

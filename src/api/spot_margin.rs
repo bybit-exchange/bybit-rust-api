@@ -318,3 +318,18 @@ impl BybitClient {
             .await
     }
 }
+
+impl BybitClient {
+    pub async fn get_trade_auto_repay(&self) -> Result<GetTradeAutoRepayResponse> {
+        self.get("/v5/spot-margin-trade/get-trade-auto-repay", &[])
+            .await
+    }
+
+    pub async fn set_trade_auto_repay(
+        &self,
+        params: SetTradeAutoRepayParams,
+    ) -> Result<SetTradeAutoRepayResponse> {
+        self.post("/v5/spot-margin-trade/set-trade-auto-repay", &params)
+            .await
+    }
+}

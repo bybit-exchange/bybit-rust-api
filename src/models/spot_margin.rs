@@ -197,3 +197,17 @@ pub struct CancelFixedBorrowOrderPostParams {
 }
 
 pub type CancelFixedBorrowOrderPostResponse = Option<serde_json::Value>;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GetTradeAutoRepayResponse {
+    pub auto_repay: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetTradeAutoRepayParams {
+    pub auto_repay: String,
+}
+
+pub type SetTradeAutoRepayResponse = Option<serde_json::Value>;
