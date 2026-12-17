@@ -1513,3 +1513,143 @@ pub struct FundingDetailApiBO {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description_en: Option<String>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GetCardLimitParams {
+    pub card_id: String,
+}
+
+pub type GetCardLimitResponse = OpenApiCardLimitVO;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenApiCardLimitVO {
+    pub limit_items: Vec<OpenApiCardLimitItemVO>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenApiCardLimitItemVO {
+    #[serde(default)]
+    pub base_fiat: Option<String>,
+    #[serde(default)]
+    pub item_type: Option<CardLimitItemType>,
+    #[serde(default)]
+    pub single_allowed: Option<String>,
+    #[serde(default)]
+    pub single_custom_limit: Option<String>,
+    #[serde(default)]
+    pub daily_used: Option<String>,
+    #[serde(default)]
+    pub daily_allowed: Option<String>,
+    #[serde(default)]
+    pub daily_custom_limit: Option<String>,
+    #[serde(default)]
+    pub monthly_used: Option<String>,
+    #[serde(default)]
+    pub monthly_allowed: Option<String>,
+    #[serde(default)]
+    pub monthly_custom_limit: Option<String>,
+    #[serde(default)]
+    pub yearly_used: Option<String>,
+    #[serde(default)]
+    pub yearly_allowed: Option<String>,
+    #[serde(default)]
+    pub life_time_used: Option<String>,
+    #[serde(default)]
+    pub life_time_allowed: Option<String>,
+}
+
+pub type CardLimitItemType = serde_json::Value;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ListCardParams {
+    #[serde(default)]
+    pub include_final_cards: Option<bool>,
+}
+
+pub type ListCardResponse = CardListPage;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CardListPage {
+    pub page_no: i64,
+    pub page_size: i64,
+    pub total_page: i64,
+    pub total_count: i64,
+    pub data: Vec<OpenApiCardVO>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenApiCardVO {
+    #[serde(default)]
+    pub card_id: Option<String>,
+    #[serde(default)]
+    pub card_product_code: Option<i64>,
+    #[serde(default)]
+    pub product_id: Option<i64>,
+    #[serde(default)]
+    pub card_holder_name: Option<String>,
+    #[serde(default)]
+    pub card_type: Option<CardType>,
+    #[serde(default)]
+    pub masked_card_number: Option<String>,
+    #[serde(default)]
+    pub pan6: Option<String>,
+    #[serde(default)]
+    pub pan4: Option<String>,
+    #[serde(default)]
+    pub card_expire_date: Option<String>,
+    #[serde(default)]
+    pub card_currency: Option<String>,
+    #[serde(default)]
+    pub status: Option<CardStatus>,
+    #[serde(default)]
+    pub sub_status: Option<CardSubStatus>,
+    #[serde(default)]
+    pub country_alpha3: Option<String>,
+    #[serde(default)]
+    pub card_activate_time: Option<i64>,
+    #[serde(default)]
+    pub create_time: Option<i64>,
+    #[serde(default)]
+    pub allow_online_transaction: Option<bool>,
+    #[serde(default)]
+    pub allow_atm_withdrawal: Option<bool>,
+    #[serde(default)]
+    pub supported_currency_list: Option<Vec<String>>,
+    #[serde(default)]
+    pub shipping_info: Option<OpenApiCardShippingVO>,
+    pub is_google_pay_available: bool,
+    pub is_apple_pay_available: bool,
+}
+
+pub type CardType = serde_json::Value;
+
+pub type CardStatus = serde_json::Value;
+
+pub type CardSubStatus = serde_json::Value;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenApiCardShippingVO {
+    #[serde(default)]
+    pub delv_provider: Option<String>,
+    #[serde(default)]
+    pub tracking_no: Option<String>,
+    #[serde(default)]
+    pub shipment_time: Option<i64>,
+    #[serde(default)]
+    pub shipping_status: Option<String>,
+    #[serde(default)]
+    pub shipping_status_detail: Option<String>,
+    #[serde(default)]
+    pub tracking_url: Option<String>,
+    #[serde(default)]
+    pub allow_to_change_address: Option<bool>,
+    #[serde(default)]
+    pub deliver_reminder_code: Option<String>,
+}
