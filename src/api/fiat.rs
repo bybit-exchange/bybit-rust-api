@@ -277,3 +277,13 @@ impl BybitClient {
         self.post("/v5/p2p/oss/upload_file", &params).await
     }
 }
+
+impl BybitClient {
+    pub async fn get_card_limit(&self, params: GetCardLimitParams) -> Result<GetCardLimitResponse> {
+        self.post("/v5/card/limit/get", &params).await
+    }
+
+    pub async fn list_card(&self, params: ListCardParams) -> Result<ListCardResponse> {
+        self.post("/v5/card/list", &params).await
+    }
+}

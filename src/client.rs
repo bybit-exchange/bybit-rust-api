@@ -177,6 +177,55 @@ mod response_shape_tests {
         required: String,
     }
 
+    #[test]
+    fn card_results_preserve_unconfirmed_field_shapes() {
+        let card: crate::OpenApiCardVO = serde_json::from_value(serde_json::json!({
+            "cardType": "VIRTUAL", "status": 1, "subStatus": {"code": "ACTIVE"},
+            "isGooglePayAvailable": false, "isApplePayAvailable": false
+        }))
+        .expect("decode card fields");
+        assert_eq!(card.card_type, Some(serde_json::json!("VIRTUAL")));
+        assert_eq!(card.status, Some(serde_json::json!(1)));
+        assert_eq!(card.sub_status, Some(serde_json::json!({"code": "ACTIVE"})));
+
+        let item: crate::OpenApiCardLimitItemVO =
+            serde_json::from_value(serde_json::json!({"itemType": "ATM"}))
+                .expect("decode card limit item");
+        assert_eq!(item.item_type, Some(serde_json::json!("ATM")));
+    }
+
+    #[tokio::test]
+    async fn card_endpoints_decode_results_without_server_time() {
+        let (base_url, server) = serve_json_once(
+            r#"{"retCode":0,"retMsg":"OK","result":{"pageNo":1,"pageSize":10,"totalPage":0,"totalCount":0,"data":[]}}"#,
+        );
+        let client = BybitClient::new(ClientConfig::builder("", "").base_url(base_url).build())
+            .expect("create client");
+        let page = client
+            .list_card(crate::ListCardParams {
+                include_final_cards: None,
+            })
+            .await
+            .expect("decode card page");
+        server.join().expect("join local test server");
+        assert_eq!(page.page_no, 1);
+        assert!(page.data.is_empty());
+
+        let (base_url, server) = serve_json_once(
+            r#"{"retCode":0,"retMsg":"OK","result":{"limitItems":[{"baseFiat":"USD"}]}}"#,
+        );
+        let client = BybitClient::new(ClientConfig::builder("", "").base_url(base_url).build())
+            .expect("create client");
+        let limits = client
+            .get_card_limit(crate::GetCardLimitParams {
+                card_id: "1".into(),
+            })
+            .await
+            .expect("decode card limits");
+        server.join().expect("join local test server");
+        assert_eq!(limits.limit_items[0].base_fiat.as_deref(), Some("USD"));
+    }
+
     #[tokio::test]
     async fn api_errors_are_checked_before_result_deserialization() {
         let body = r#"{"retCode":181023,"retMsg":"Only EC maker accounts are allowed","result":{},"retExtInfo":{},"time":1}"#;
@@ -484,9 +533,9 @@ pub struct ApiResponse<T> {
     #[serde(default)]
     #[allow(dead_code)]
     pub ret_ext_info: serde_json::Value,
-    /// Server time
+    /// Server time, when supplied by the endpoint.
     #[allow(dead_code)]
-    pub time: u64,
+    pub time: Option<u64>,
 }
 
 /// Bybit HTTP API client.
